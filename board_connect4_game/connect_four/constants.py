@@ -1,0 +1,4 @@
+ROWS = 6
+COLS = 7
+EMPTY = "."
+WIN_LENGTH = 4
