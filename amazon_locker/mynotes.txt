@@ -1,0 +1,22 @@
+We're building the low-level, object-oriented design of an Amazon Locker-style pickup system. I assume it will be in Python, since there's an empty main.py. A courier drops off a package, the system stores it in a suitable locker, and the customer collects it with a temporary code.
+
+Entities
+
+PickUpStation: runs everything. It starts with a set of lockers, all available, and tracks their status. It also assigns lockers, issues and clears codes, notifies customers, and privately holds a master key code for employees.
+Locker: has a unique ID and a size. While occupied, it also has a temporary key code and an expiry time.
+Package: has a size and the customer's metadata, so the station knows whom to notify.
+Customer: receives the key code and status updates, and picks up the package.
+The courier is an actor who calls the station, not one of your major entities.
+
+Flows
+
+Drop-off: The courier hands over a package. The station finds an available locker for its size, stores the package, marks the locker unavailable, sets a code and expiry, and sends the customer the code.
+No locker available: The station logs the problem and returns a clear error to the courier.
+Pickup: The customer enters the code and takes the package. The station deletes the code, makes the locker available again, and sends a "picked up" update.
+Manual intervention: If the pickup time expires, the code is lost, or something else goes wrong, an employee opens the locker with the master code. Once the package is removed, the locker is freed in the same way, and the customer is notified if it was expired or returned.
+Details your notes leave open, with what I'd default to
+
+Size matching: can a small package go in a larger locker? I'd use the smallest available locker that fits.
+Expiry: what happens when the time runs out? I'd reject the customer's code but keep the locker occupied until an employee removes the package.
+Pickup input: does the customer enter only the code, or a locker ID too? I'd use only the code, kept unique among active lockers.
+Pickup window and notifications: I'd make the window configurable, defaulting to 3 days, and print notifications to the console behind a small interface.
